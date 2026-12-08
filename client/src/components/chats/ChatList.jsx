@@ -34,7 +34,7 @@ function ChatList() {
                             <span className="text-xs text-primary">
                                 {message.username}
                             </span>
-                            <span className="text-xs text-white">
+                            <span className="text-xs text-light">
                                 {message.timestamp}
                             </span>
                         </div>

@@ -6,6 +6,7 @@ import cn from "classnames";
 import { useEffect, useRef } from "react";
 import customMapping from "@/utils/customMapping";
 import { useSettings } from "@/context/SettingContext";
+import { loadLanguage } from "@uiw/codemirror-extensions-langs";
 import langMap from "lang-map";
 function FileTab() {
     const { openFiles, closeFile, activeFile, updateFileContent, setActiveFile, } = useFileSystem();
@@ -43,19 +44,26 @@ function FileTab() {
         if (activeFile?.name === undefined)
             return;
         // Get file extension on file open and set language when file is opened
-        const extension = activeFile.name.split(".").pop();
+        const extension = activeFile.name.split(".").pop()?.toLowerCase();
         if (!extension)
             return;
+        // Prefer direct CodeMirror language extension match
+        if (loadLanguage(extension)) {
+            setLanguage(extension);
+            return;
+        }
         // Check if custom mapping exists
         if (customMapping[extension]) {
             setLanguage(customMapping[extension]);
             return;
         }
         const language = langMap.languages(extension);
-        setLanguage(language[0]);
+        if (language?.[0]) {
+            setLanguage(language[0]);
+        }
     }, [activeFile?.name, setLanguage]);
     return (<div className="flex h-[50px] w-full select-none gap-2 overflow-x-auto p-2 pb-0" ref={fileTabRef}>
-            {openFiles.map((file) => (<span key={file.id} className={cn("flex w-fit cursor-pointer items-center rounded-t-md px-2 py-1 text-white", { "bg-darkHover": file.id === activeFile?.id })} onClick={() => changeActiveFile(file.id)}>
+            {openFiles.map((file) => (<span key={file.id} className={cn("flex w-fit cursor-pointer items-center rounded-t-md px-2 py-1 text-light", { "bg-darkHover": file.id === activeFile?.id })} onClick={() => changeActiveFile(file.id)}>
                     <Icon icon={getIconClassName(file.name)} fontSize={22} className="mr-2 min-w-fit"/>
                     <p className="flex-grow cursor-pointer overflow-hidden truncate" title={file.name}>
                         {file.name}

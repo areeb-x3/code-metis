@@ -48,15 +48,15 @@ function UsersView() {
             <div className="flex flex-col items-center gap-4 pt-4">
                 <div className="flex w-full gap-4">
                     {/* Share URL button */}
-                    <button className="flex flex-grow items-center justify-center rounded-md bg-white p-3 text-black" onClick={shareURL} title="Share Link">
+                    <button className="flex flex-grow items-center justify-center rounded-md bg-darkHover p-3 text-light" onClick={shareURL} title="Share Link">
                         <IoShareOutline size={26}/>
                     </button>
                     {/* Copy URL button */}
-                    <button className="flex flex-grow items-center justify-center rounded-md bg-white p-3 text-black" onClick={copyURL} title="Copy Link">
+                    <button className="flex flex-grow items-center justify-center rounded-md bg-darkHover p-3 text-light" onClick={copyURL} title="Copy Link">
                         <LuCopy size={22}/>
                     </button>
                     {/* Leave room button */}
-                    <button className="flex flex-grow items-center justify-center rounded-md bg-primary p-3 text-black" onClick={leaveRoom} title="Leave room">
+                    <button className="flex flex-grow items-center justify-center rounded-md bg-primary p-3 text-onPrimary" onClick={leaveRoom} title="Leave room">
                         <GoSignOut size={22}/>
                     </button>
                 </div>

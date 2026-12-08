@@ -3,6 +3,8 @@ import langMap from "lang-map";
 import { createContext, useContext, useEffect, useState, } from "react";
 import toast from "react-hot-toast";
 import { useFileSystem } from "./FileContext";
+import { useAppContext } from "./AppContext";
+import { USER_ROLE } from "@/types/user";
 const RunCodeContext = createContext(null);
 export const useRunCode = () => {
     const context = useContext(RunCodeContext);
@@ -13,6 +15,7 @@ export const useRunCode = () => {
 };
 const RunCodeContextProvider = ({ children }) => {
     const { activeFile } = useFileSystem();
+    const { currentUser } = useAppContext();
     const [input, setInput] = useState("");
     const [output, setOutput] = useState("");
     const [isRunning, setIsRunning] = useState(false);
@@ -53,7 +56,10 @@ const RunCodeContextProvider = ({ children }) => {
     }, [activeFile?.name, supportedLanguages]);
     const runCode = async () => {
         try {
-            if (!selectedLanguage) {
+            if (currentUser.role !== USER_ROLE.HOST) {
+                return toast.error("Only the Host can run code");
+            }
+            if (!selectedLanguage?.language) {
                 return toast.error("Please select a language to run the code");
             }
             else if (!activeFile) {
@@ -80,11 +86,10 @@ const RunCodeContextProvider = ({ children }) => {
             toast.dismiss();
         }
         catch (error) {
-            console.error(error.response.data);
-            console.error(error.response.data.error);
+            console.error(error?.response?.data || error);
             setIsRunning(false);
             toast.dismiss();
-            toast.error("Failed to run the code");
+            toast.error(error?.response?.data?.message || "Failed to run the code");
         }
     };
     return (<RunCodeContext.Provider value={{

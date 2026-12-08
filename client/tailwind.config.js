@@ -4,10 +4,12 @@ export default {
     theme: {
         extend: {
             colors: {
-                dark: "#212429",
-                darkHover: "#3D404A",
-                light: "#f5f5f5",
-                primary: "#39E079",
+                dark: "var(--color-bg)",
+                darkHover: "var(--color-surface)",
+                light: "var(--color-text)",
+                primary: "var(--color-primary)",
+                onPrimary: "var(--color-on-primary)",
+                accent: "var(--color-accent)",
                 danger: "#ef4444",
             },
             fontFamily: {

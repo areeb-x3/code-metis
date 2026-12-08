@@ -6,7 +6,7 @@ import { editorThemes } from "@/resources/Themes";
 import { langNames } from "@uiw/codemirror-extensions-langs";
 import { useEffect } from "react";
 function SettingsView() {
-    const { theme, setTheme, language, setLanguage, fontSize, setFontSize, fontFamily, setFontFamily, showGitHubCorner, setShowGitHubCorner, resetSettings, } = useSettings();
+    const { theme, setTheme, language, setLanguage, fontSize, setFontSize, fontFamily, setFontFamily, showGitHubCorner, setShowGitHubCorner, darkMode, setDarkMode, resetSettings, } = useSettings();
     const { viewHeight } = useResponsive();
     const handleFontFamilyChange = (e) => setFontFamily(e.target.value);
     const handleThemeChange = (e) => setTheme(e.target.value);
@@ -26,7 +26,7 @@ function SettingsView() {
             <div className="flex w-full items-end gap-2">
                 <Select onChange={handleFontFamilyChange} value={fontFamily} options={editorFonts} title="Font Family"/>
                 {/* Choose font size option */}
-                <select value={fontSize} onChange={handleFontSizeChange} className="rounded-md border-none bg-darkHover px-4 py-2 text-white outline-none" title="Font Size">
+                <select value={fontSize} onChange={handleFontSizeChange} className="rounded-md border-none bg-darkHover px-4 py-2 text-light outline-none" title="Font Size">
                     {[...Array(13).keys()].map((size) => {
             return (<option key={size} value={size + 12}>
                                 {size + 12}
@@ -38,15 +38,15 @@ function SettingsView() {
             <Select onChange={handleThemeChange} value={theme} options={Object.keys(editorThemes)} title="Theme"/>
             {/* Choose language option */}
             <Select onChange={handleLanguageChange} value={language} options={langNames} title="Language"/>
-            {/* Show GitHub corner option */}
-            <div className="mt-4 flex w-full items-center justify-between">
-                <label>Show github corner</label>
+            {/* Dark theme toggle */}
+            <div className="mt-2 flex w-full items-center justify-between">
+                <label htmlFor="dark-theme-toggle">Dark Theme</label>
                 <label className="relative inline-flex cursor-pointer items-center">
-                    <input className="peer sr-only" type="checkbox" onChange={handleShowGitHubCornerChange} checked={showGitHubCorner}/>
-                    <div className="peer h-6 w-12 rounded-full bg-darkHover outline-none duration-100 after:absolute after:left-1 after:top-1 after:flex after:h-4 after:w-4 after:items-center after:justify-center after:rounded-full after:bg-white after:font-bold after:outline-none after:duration-500 peer-checked:after:translate-x-6 peer-checked:after:border-white peer-focus:outline-none"></div>
+                    <input id="dark-theme-toggle" type="checkbox" className="peer sr-only" checked={darkMode} onChange={(e) => setDarkMode(e.target.checked)}/>
+                    <div className="peer h-6 w-11 rounded-full bg-darkHover after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-light after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-checked:after:bg-onPrimary"/>
                 </label>
             </div>
-            <button className="mt-auto w-full rounded-md border-none bg-darkHover px-4 py-2 text-white outline-none" onClick={resetSettings}>
+            <button className="mt-auto w-full rounded-md border-none bg-darkHover px-4 py-2 text-light outline-none" onClick={resetSettings}>
                 Reset to default
             </button>
         </div>);

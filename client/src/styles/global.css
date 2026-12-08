@@ -10,14 +10,34 @@
     }
 }
 
+:root {
+    --color-bg: #ededed;
+    --color-surface: #dcdcdc;
+    --color-text: #202b20;
+    --color-primary: #b02a36;
+    --color-on-primary: #ffffff;
+    --color-accent: #b02a36;
+}
+
+:root.dark-theme {
+    --color-bg: #21121d;
+    --color-surface: #331e2e;
+    --color-text: #ededed;
+    --color-primary: #b02a36;
+    --color-on-primary: #ffffff;
+    --color-accent: #de7454;
+}
+
 body {
     font-family: "Space Grotesk", sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text);
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
 
-    --sb-track-color: #3d404a;
-    --sb-thumb-color: #e1e1ffb3;
+    --sb-track-color: #dcdcdc;
+    --sb-thumb-color: #b02a3680;
     --sb-size: 6px;
 }
 
@@ -70,6 +90,25 @@ select {
     -webkit-appearance: none;
     -moz-appearance: none;
     cursor: pointer;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+select option {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+.bg-darkHover {
+    background-color: var(--color-surface) !important;
+}
+
+.hover\:bg-darkHover:hover {
+    background-color: var(--color-surface) !important;
+}
+
+.border-darkHover {
+    border-color: var(--color-surface) !important;
 }
 
 @media screen and (max-width: 768px) {

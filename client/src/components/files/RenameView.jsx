@@ -64,7 +64,7 @@ function RenameView({ id, preName, setEditing, type }) {
     }, [handleDocumentEvent, handleFormKeyDown, setEditing]);
     return (<div className="rounded-md">
             <form onSubmit={handleSubmit} ref={formRef} className="flex w-full items-center gap-2 rounded-md">
-                <input type="text" className="w-full flex-grow rounded-sm bg-dark px-2 text-base text-white outline-none" autoFocus value={name} onChange={(e) => setName(e.target.value)}/>
+                <input type="text" className="w-full flex-grow rounded-sm bg-dark px-2 text-base text-light outline-none" autoFocus value={name} onChange={(e) => setName(e.target.value)}/>
             </form>
         </div>);
 }

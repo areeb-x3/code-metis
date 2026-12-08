@@ -16,6 +16,7 @@ export const SocketEvent = {
 	USER_ONLINE: "online",
 	SEND_MESSAGE: "send-message",
 	RECEIVE_MESSAGE: "receive-message",
+	SYNC_MESSAGES: "sync-messages",
 	TYPING_START: "typing-start",
 	TYPING_PAUSE: "typing-pause",
 	CURSOR_MOVE: "cursor-move",
@@ -23,4 +24,6 @@ export const SocketEvent = {
 	REQUEST_DRAWING: "request-drawing",
 	SYNC_DRAWING: "sync-drawing",
 	DRAWING_UPDATE: "drawing-update",
+	UPDATE_USER_ROLE: "update-user-role",
+	USER_ROLE_UPDATED: "user-role-updated",
 }

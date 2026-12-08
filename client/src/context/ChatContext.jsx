@@ -19,8 +19,12 @@ function ChatContextProvider({ children }) {
             setMessages((messages) => [...messages, message]);
             setIsNewMessage(true);
         });
+        socket.on(SocketEvent.SYNC_MESSAGES, ({ messages }) => {
+            setMessages(messages);
+        });
         return () => {
             socket.off(SocketEvent.RECEIVE_MESSAGE);
+            socket.off(SocketEvent.SYNC_MESSAGES);
         };
     }, [socket]);
     return (<ChatContext.Provider value={{

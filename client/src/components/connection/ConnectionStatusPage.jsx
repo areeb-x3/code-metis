@@ -17,10 +17,10 @@ const ConnectionError = () => {
                 Oops! Something went wrong. Please try again
             </span>
             <div className="flex flex-wrap justify-center gap-4">
-                <button className="mr-4 rounded-md bg-primary px-8 py-2 font-bold text-black" onClick={reloadPage}>
+                <button className="mr-4 rounded-md bg-primary px-8 py-2 font-bold text-onPrimary" onClick={reloadPage}>
                     Try Again
                 </button>
-                <button className="rounded-md bg-primary px-8 py-2 font-bold text-black" onClick={gotoHomePage}>
+                <button className="rounded-md bg-primary px-8 py-2 font-bold text-onPrimary" onClick={gotoHomePage}>
                     Go to HomePage
                 </button>
             </div>

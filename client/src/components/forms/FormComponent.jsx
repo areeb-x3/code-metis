@@ -5,8 +5,7 @@ import { USER_STATUS } from "@/types/user";
 import { useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
-import logo from "@/assets/logo.svg";
+import logo from "@/assets/logo.png";
 const FormComponent = () => {
     const location = useLocation();
     const { currentUser, setCurrentUser, status, setStatus } = useAppContext();
@@ -14,7 +13,8 @@ const FormComponent = () => {
     const usernameRef = useRef(null);
     const navigate = useNavigate();
     const createNewRoomId = () => {
-        setCurrentUser({ ...currentUser, roomId: uuidv4() });
+        const roomId = Math.floor(100000 + Math.random() * 900000).toString();
+        setCurrentUser({ ...currentUser, roomId });
         toast.success("Created a new Room Id");
         usernameRef.current?.focus();
     };
@@ -32,8 +32,8 @@ const FormComponent = () => {
             toast.error("Enter a room id");
             return false;
         }
-        else if (currentUser.roomId.trim().length < 5) {
-            toast.error("ROOM Id must be at least 5 characters long");
+        else if (!/^\d{6}$/.test(currentUser.roomId.trim())) {
+            toast.error("Room Id must be a 6-digit number");
             return false;
         }
         else if (currentUser.username.trim().length < 3) {
@@ -89,7 +89,7 @@ const FormComponent = () => {
             <form onSubmit={joinRoom} className="flex w-full flex-col gap-4">
                 <input type="text" name="roomId" placeholder="Room Id" className="w-full rounded-md border border-gray-500 bg-darkHover px-3 py-3 focus:outline-none" onChange={handleInputChanges} value={currentUser.roomId}/>
                 <input type="text" name="username" placeholder="Username" className="w-full rounded-md border border-gray-500 bg-darkHover px-3 py-3 focus:outline-none" onChange={handleInputChanges} value={currentUser.username} ref={usernameRef}/>
-                <button type="submit" className="mt-2 w-full rounded-md bg-primary px-8 py-3 text-lg font-semibold text-black">
+                <button type="submit" className="mt-2 w-full rounded-md bg-primary px-8 py-3 text-lg font-semibold text-onPrimary">
                     Join
                 </button>
             </form>

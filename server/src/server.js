@@ -6,7 +6,8 @@ import { Server } from "socket.io"
 import path from "path"
 import { fileURLToPath } from "url"
 import { SocketEvent } from "./constants/socket.js"
-import { USER_CONNECTION_STATUS } from "./constants/user.js"
+import { USER_CONNECTION_STATUS, USER_ROLE } from "./constants/user.js"
+import executeRouter from "./routes/execute.js"
 
 dotenv.config()
 
@@ -18,6 +19,8 @@ const app = express()
 app.use(express.json())
 
 app.use(cors())
+
+app.use("/api/v2", executeRouter)
 
 app.use(express.static(path.join(__dirname, "..", "public")))
 
@@ -31,6 +34,7 @@ const io = new Server(server, {
 })
 
 let userSocketMap = []
+const roomChatHistory = new Map()
 
 function getUsersInRoom(roomId) {
 	return userSocketMap.filter((user) => user.roomId == roomId)
@@ -57,10 +61,18 @@ function getUserBySocketId(socketId) {
 	return user
 }
 
+function canEdit(socketId) {
+	const user = getUserBySocketId(socketId)
+	return Boolean(
+		user && (user.role === USER_ROLE.HOST || user.role === USER_ROLE.EDITOR)
+	)
+}
+
 io.on("connection", (socket) => {
 	// Handle user actions
 	socket.on(SocketEvent.JOIN_REQUEST, ({ roomId, username }) => {
-		const isUsernameExist = getUsersInRoom(roomId).filter(
+		const existingUsers = getUsersInRoom(roomId)
+		const isUsernameExist = existingUsers.filter(
 			(u) => u.username === username
 		)
 		if (isUsernameExist.length > 0) {
@@ -68,9 +80,13 @@ io.on("connection", (socket) => {
 			return
 		}
 
+		const role =
+			existingUsers.length === 0 ? USER_ROLE.HOST : USER_ROLE.READER
+
 		const user = {
 			username,
 			roomId,
+			role,
 			status: USER_CONNECTION_STATUS.ONLINE,
 			cursorPosition: 0,
 			typing: false,
@@ -82,6 +98,9 @@ io.on("connection", (socket) => {
 		socket.broadcast.to(roomId).emit(SocketEvent.USER_JOINED, { user })
 		const users = getUsersInRoom(roomId)
 		io.to(socket.id).emit(SocketEvent.JOIN_ACCEPTED, { user, users })
+		io.to(socket.id).emit(SocketEvent.SYNC_MESSAGES, {
+			messages: roomChatHistory.get(roomId) || [],
+		})
 	})
 
 	socket.on("disconnecting", () => {
@@ -110,6 +129,7 @@ io.on("connection", (socket) => {
 	socket.on(
 		SocketEvent.DIRECTORY_CREATED,
 		({ parentDirId, newDirectory }) => {
+			if (!canEdit(socket.id)) return
 			const roomId = getRoomId(socket.id)
 			if (!roomId) return
 			socket.broadcast.to(roomId).emit(SocketEvent.DIRECTORY_CREATED, {
@@ -120,6 +140,7 @@ io.on("connection", (socket) => {
 	)
 
 	socket.on(SocketEvent.DIRECTORY_UPDATED, ({ dirId, children }) => {
+		if (!canEdit(socket.id)) return
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
 		socket.broadcast.to(roomId).emit(SocketEvent.DIRECTORY_UPDATED, {
@@ -129,6 +150,7 @@ io.on("connection", (socket) => {
 	})
 
 	socket.on(SocketEvent.DIRECTORY_RENAMED, ({ dirId, newName }) => {
+		if (!canEdit(socket.id)) return
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
 		socket.broadcast.to(roomId).emit(SocketEvent.DIRECTORY_RENAMED, {
@@ -138,6 +160,7 @@ io.on("connection", (socket) => {
 	})
 
 	socket.on(SocketEvent.DIRECTORY_DELETED, ({ dirId }) => {
+		if (!canEdit(socket.id)) return
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
 		socket.broadcast
@@ -146,6 +169,7 @@ io.on("connection", (socket) => {
 	})
 
 	socket.on(SocketEvent.FILE_CREATED, ({ parentDirId, newFile }) => {
+		if (!canEdit(socket.id)) return
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
 		socket.broadcast
@@ -154,6 +178,7 @@ io.on("connection", (socket) => {
 	})
 
 	socket.on(SocketEvent.FILE_UPDATED, ({ fileId, newContent }) => {
+		if (!canEdit(socket.id)) return
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
 		socket.broadcast.to(roomId).emit(SocketEvent.FILE_UPDATED, {
@@ -163,6 +188,7 @@ io.on("connection", (socket) => {
 	})
 
 	socket.on(SocketEvent.FILE_RENAMED, ({ fileId, newName }) => {
+		if (!canEdit(socket.id)) return
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
 		socket.broadcast.to(roomId).emit(SocketEvent.FILE_RENAMED, {
@@ -172,9 +198,31 @@ io.on("connection", (socket) => {
 	})
 
 	socket.on(SocketEvent.FILE_DELETED, ({ fileId }) => {
+		if (!canEdit(socket.id)) return
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
 		socket.broadcast.to(roomId).emit(SocketEvent.FILE_DELETED, { fileId })
+	})
+
+	// Handle role changes (Host only)
+	socket.on(SocketEvent.UPDATE_USER_ROLE, ({ targetSocketId, role }) => {
+		const requester = getUserBySocketId(socket.id)
+		if (!requester || requester.role !== USER_ROLE.HOST) return
+		if (role !== USER_ROLE.EDITOR && role !== USER_ROLE.READER) return
+
+		const target = getUserBySocketId(targetSocketId)
+		if (!target || target.roomId !== requester.roomId) return
+		if (target.role === USER_ROLE.HOST) return
+
+		userSocketMap = userSocketMap.map((u) =>
+			u.socketId === targetSocketId ? { ...u, role } : u
+		)
+		const updatedUsers = getUsersInRoom(requester.roomId)
+		io.to(requester.roomId).emit(SocketEvent.USER_ROLE_UPDATED, {
+			socketId: targetSocketId,
+			role,
+			users: updatedUsers,
+		})
 	})
 
 	// Handle user status
@@ -206,6 +254,10 @@ io.on("connection", (socket) => {
 	socket.on(SocketEvent.SEND_MESSAGE, ({ message }) => {
 		const roomId = getRoomId(socket.id)
 		if (!roomId) return
+		if (!roomChatHistory.has(roomId)) {
+			roomChatHistory.set(roomId, [])
+		}
+		roomChatHistory.get(roomId).push(message)
 		socket.broadcast
 			.to(roomId)
 			.emit(SocketEvent.RECEIVE_MESSAGE, { message })
@@ -298,6 +350,6 @@ app.get("/", (req, res) => {
 	res.sendFile(path.join(__dirname, "..", "public", "index.html"))
 })
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
 	console.log(`Listening on port ${PORT}`)
 })

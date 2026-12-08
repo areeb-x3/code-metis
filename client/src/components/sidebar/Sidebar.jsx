@@ -39,14 +39,14 @@ function Sidebar() {
         })}>
                 <SidebarButton viewName={VIEWS.FILES} icon={viewIcons[VIEWS.FILES]}/>
                 <SidebarButton viewName={VIEWS.CHATS} icon={viewIcons[VIEWS.CHATS]}/>
-                <SidebarButton viewName={VIEWS.COPILOT} icon={viewIcons[VIEWS.COPILOT]}/>
+
                 <SidebarButton viewName={VIEWS.RUN} icon={viewIcons[VIEWS.RUN]}/>
                 <SidebarButton viewName={VIEWS.CLIENTS} icon={viewIcons[VIEWS.CLIENTS]}/>
                 <SidebarButton viewName={VIEWS.SETTINGS} icon={viewIcons[VIEWS.SETTINGS]}/>
 
                 {/* Button to change activity state coding or drawing */}
                 <div className="flex h-fit items-center justify-center">
-                    <button className="justify-cente flex items-center  rounded p-1.5 transition-colors duration-200 ease-in-out hover:bg-[#3D404A]" onClick={changeState} onMouseEnter={() => setShowTooltip(true)} data-tooltip-id="activity-state-tooltip" data-tooltip-content={activityState === ACTIVITY_STATE.CODING
+                    <button className="justify-cente flex items-center  rounded p-1.5 transition-colors duration-200 ease-in-out hover:bg-darkHover" onClick={changeState} onMouseEnter={() => setShowTooltip(true)} data-tooltip-id="activity-state-tooltip" data-tooltip-content={activityState === ACTIVITY_STATE.CODING
             ? "Switch to Drawing Mode"
             : "Switch to Coding Mode"}>
                         {activityState === ACTIVITY_STATE.CODING ? (<MdOutlineDraw size={30}/>) : (<IoCodeSlash size={30}/>)}

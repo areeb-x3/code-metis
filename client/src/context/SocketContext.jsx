@@ -12,7 +12,10 @@ export const useSocket = () => {
     }
     return context;
 };
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
+const envBackendUrl = import.meta.env.VITE_BACKEND_URL;
+const BACKEND_URL = envBackendUrl && !envBackendUrl.includes("localhost")
+    ? envBackendUrl
+    : `${window.location.protocol}//${window.location.hostname}:3000`;
 const SocketProvider = ({ children }) => {
     const { users, setUsers, setStatus, setCurrentUser, drawingData, setDrawingData, } = useAppContext();
     const socket = useMemo(() => io(BACKEND_URL, {
@@ -50,6 +53,14 @@ const SocketProvider = ({ children }) => {
     const handleDrawingSync = useCallback(({ drawingData }) => {
         setDrawingData(drawingData);
     }, [setDrawingData]);
+    const handleUserRoleUpdated = useCallback(({ socketId, role, users: updatedUsers }) => {
+        setUsers(updatedUsers);
+        if (socketId === socket.id) {
+            setCurrentUser((prev) => ({ ...prev, role }));
+            const label = role.charAt(0).toUpperCase() + role.slice(1);
+            toast.success(`Your role is now ${label}`);
+        }
+    }, [setCurrentUser, setUsers, socket.id]);
     useEffect(() => {
         socket.on("connect_error", handleError);
         socket.on("connect_failed", handleError);
@@ -58,6 +69,7 @@ const SocketProvider = ({ children }) => {
         socket.on(SocketEvent.USER_DISCONNECTED, handleUserLeft);
         socket.on(SocketEvent.REQUEST_DRAWING, handleRequestDrawing);
         socket.on(SocketEvent.SYNC_DRAWING, handleDrawingSync);
+        socket.on(SocketEvent.USER_ROLE_UPDATED, handleUserRoleUpdated);
         return () => {
             socket.off("connect_error");
             socket.off("connect_failed");
@@ -66,6 +78,7 @@ const SocketProvider = ({ children }) => {
             socket.off(SocketEvent.USER_DISCONNECTED);
             socket.off(SocketEvent.REQUEST_DRAWING);
             socket.off(SocketEvent.SYNC_DRAWING);
+            socket.off(SocketEvent.USER_ROLE_UPDATED);
         };
     }, [
         handleDrawingSync,
@@ -73,6 +86,7 @@ const SocketProvider = ({ children }) => {
         handleJoiningAccept,
         handleRequestDrawing,
         handleUserLeft,
+        handleUserRoleUpdated,
         handleUsernameExist,
         setUsers,
         socket,
