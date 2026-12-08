@@ -18,7 +18,9 @@ const app = express()
 
 app.use(express.json())
 
-app.use(cors())
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "*"
+
+app.use(cors({ origin: CLIENT_ORIGIN }))
 
 app.use("/api/v2", executeRouter)
 
@@ -27,7 +29,7 @@ app.use(express.static(path.join(__dirname, "..", "public")))
 const server = http.createServer(app)
 const io = new Server(server, {
 	cors: {
-		origin: "*",
+		origin: CLIENT_ORIGIN,
 	},
 	maxHttpBufferSize: 1e8,
 	pingTimeout: 60000,
@@ -344,12 +346,13 @@ io.on("connection", (socket) => {
 	})
 })
 
+const HOST = process.env.HOST || "0.0.0.0"
 const PORT = process.env.PORT || 3000
 
 app.get("/", (req, res) => {
 	res.sendFile(path.join(__dirname, "..", "public", "index.html"))
 })
 
-server.listen(PORT, "0.0.0.0", () => {
-	console.log(`Listening on port ${PORT}`)
+server.listen(PORT, HOST, () => {
+	console.log(`Listening on http://${HOST}:${PORT}`)
 })
